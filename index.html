@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Phonics Tutor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="icon-button placeholder">...</div>
+            <h1 class="main-title">Phonics Tutor</h1>
+            <div class="icon-button placeholder">...</div>
+        </div>
+
+        <!-- Main Controls (Upload, Mode Selection) -->
+        <div class="main-controls">
+            <div class="upload-section" style="display: none;">
+                <label for="wordlist-upload">上传单词表 (csv/txt):</label>
+                <input type="file" id="wordlist-upload" accept=".csv,.txt">
+            </div>
+            <div class="mode-selection" style="display: none;">
+                <button id="review-mode-btn">复习模式</button>
+                <button id="test-mode-btn">测验模式</button>
+                <button id="reset-btn" class="secondary-btn">返回重选</button>
+            </div>
+        </div>
+
+        <!-- Review Display Area -->
+        <div id="review-display" style="display: none;">
+            <!-- Content will be managed by JavaScript -->
+        </div>
+
+        <!-- Test/Sandbox Display Area -->
+        <div class="display-boxes-container" style="display: none;" ondrop="drop(event)" ondragover="allowDrop(event)">
+             <!-- Boxes will be dynamically created by JS -->
+        </div>
+
+        <!-- Test Mode Keyboard & Actions -->
+        <div class="test-controls" style="display: none;">
+            <div id="letter-keyboard"></div>
+            <div class="keyboard-actions">
+                <button id="delete-btn" class="control-btn secondary-btn">删除</button>
+                <button id="clear-all-btn" class="control-btn secondary-btn">清空</button>
+            </div>
+        </div>
+
+        <!-- Tutor Action Controls (Next, Check) -->
+        <div class="action-controls" style="display: none;">
+            <button id="replay-review-btn" style="display: none;">再次播放</button>
+            <button id="replay-test-btn" class="secondary-btn" style="display: none;">再听一遍</button>
+            <button id="show-answer-btn" class="secondary-btn" style="display: none;">显示答案</button>
+            <button id="check-answer-btn">检查答案</button>
+            <button id="next-word-btn">下一个</button>
+        </div>
+
+        <!-- Sandbox Controls (Original Clear/Undo) -->
+        <div class="controls" style="display: none;">
+            <button class="control-btn" onclick="clearAll()">Clear</button>
+            <button class="control-btn" onclick="undo()">Undo</button>
+        </div>
+        
+        <!-- Phonics List -->
+        <div class="word-groups" style="display: none;">
+            <!-- Word groups will be generated here -->
+        </div>
+    </div>
+
+    <script src="sandbox.js" defer></script>
+    <script src="tutor.js" defer></script>
+</body>
+</html>
