@@ -110,3 +110,114 @@ input[type="file"]::file-selector-button { font-family: var(--font-body); font-w
 .letter-key { font-family: var(--font-header); font-size: 28px; width: 50px; height: 50px; display: flex; justify-content: center; align-items: center; background-color: #fff; border-radius: 12px; box-shadow: 0 4px 0 #e0e0e0; cursor: pointer; transition: all 0.1s ease-out; }
 .letter-key:active { transform: translateY(2px); box-shadow: 0 2px 0 #e0e0e0; }
 .keyboard-actions { display: flex; gap: 15px; }
+/* --- Mobile Responsive Styles --- */
+/* 当屏幕宽度小于等于 768px 时应用以下样式 (适用于平板和手机) */
+@media (max-width: 768px) {
+
+    body {
+        padding: 10px; /* 减小页面整体的边距 */
+    }
+
+    .container {
+        padding: 15px; /* 减小容器的左右内边距，为小屏幕节省空间 */
+        border-radius: 20px;
+    }
+
+    .main-title {
+        font-size: 28px; /* 缩小主标题字体 */
+    }
+
+    .upload-section, .mode-selection button, .action-controls button, .control-btn {
+        font-size: 14px; /* 统一缩小按钮和文本字体 */
+        padding: 8px 16px; /* 减小按钮的内边距，使其不那么宽 */
+    }
+
+    /* 这是最重要的调整之一：显著减小单词复习时的字母块大小 */
+    .grapheme {
+        font-size: 50px; /* 从 80px 显著减小，防止溢出 */
+        padding: 5px 2px;
+    }
+
+    .phoneme-shape {
+        font-size: 24px; /* 缩小音标形状的字体 */
+        padding: 6px 10px 8px 10px; /* 减小音标形状的内边距 */
+        min-width: 35px;
+        margin-top: -10px; /* 调整与上方字母的重叠距离 */
+    }
+    
+    #review-final-phonetic {
+        font-size: 24px; /* 缩小最终显示的音标字体 */
+    }
+
+    #review-translation {
+        font-size: 20px; /* 缩小翻译文本字体 */
+    }
+
+    .display-boxes-container {
+        padding: 10px; /* 减小答题区域的内边距 */
+        min-height: 80px; /* 减小最小高度 */
+        gap: 8px; /* 减小方块之间的间距 */
+    }
+
+    /* 缩小测验模式下的字母输入框 */
+    .display-box {
+        width: 45px; /* 从 80px 缩小 */
+        height: 45px; /* 从 80px 缩小 */
+        font-size: 28px; /* 缩小框内字体 */
+        border-radius: 10px;
+    }
+
+    .word {
+        padding: 8px 12px; /* 缩小单词列表项的大小 */
+        border-radius: 12px;
+    }
+
+    .word-text {
+        font-size: 18px; /* 缩小单词列表中的字体 */
+    }
+
+    .word-phonetic {
+        font-size: 14px;
+    }
+
+    /* 调整屏幕键盘以适应小屏幕 */
+    #letter-keyboard {
+        gap: 5px; /* 减小按键间距 */
+        max-width: 100%; /* 允许键盘充满可用宽度 */
+    }
+    
+    .letter-key {
+        width: calc(10% - 6px); /* 使用百分比和计算来灵活布局键盘按键 */
+        height: 40px;
+        font-size: 20px;
+        border-radius: 8px;
+        /* 每行大约10个按键 */
+    }
+
+}
+
+/* 针对非常窄的屏幕 (如 iPhone SE) 的额外微调 */
+@media (max-width: 380px) {
+    .container {
+        padding: 10px;
+    }
+
+    .grapheme {
+        font-size: 40px; /* 进一步缩小 */
+    }
+
+    .phoneme-shape {
+        font-size: 20px;
+    }
+    
+    .display-box {
+        width: 38px;
+        height: 38px;
+        font-size: 24px;
+    }
+    
+    .letter-key {
+        height: 35px;
+        font-size: 18px;
+    }
+}
