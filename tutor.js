@@ -28,32 +28,74 @@ function initTutorEventListeners() {
     createLetterKeyboard();
 }
 
-function handleFileUpload(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const text = e.target.result;
-        wordList = text.split('\n').filter(line => line.trim() !== '' && !line.startsWith('#')).map(line => {
-            const parts = line.split(/[,，]/);
-            const breakdown = (parts[3] || '').trim();
-            const components = breakdown.split('|').map(pair => {
-                const [grapheme, phoneme] = pair.split(':');
-                return { grapheme: grapheme || '', phoneme: phoneme || '' };
-            }).filter(c => c.grapheme);
-            return {
-                word: parts[0]?.trim() || '',
-                phonetic: parts[1]?.trim() || '',
-                translation: parts[2]?.trim() || '',
-                components: components.length > 0 ? components : null
-            };
-        });
-        if (wordList.length > 0) {
-            alert(`成功加载 ${wordList.length} 个单词!`);
-            updateUIVisibility('modeSelection');
+function parseWordList(text) {
+    if (/^PK(?:\x03\x04|\x05\x06|\x07\x08)/.test(text)) {
+        throw new Error('这个文件是 Office 文档或压缩包，请重新选择 TXT 或 CSV 词表。只修改文件后缀无法转换格式。');
+    }
+    if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/.test(text)) {
+        throw new Error('无法读取词表文字，请将原词表另存为 UTF-8 编码的 TXT 或 CSV 文件后重试。');
+    }
+
+    const entries = [];
+    const lines = text.split(/\r\n|\r|\n/);
+    for (let index = 0; index < lines.length; index++) {
+        const line = lines[index].trim();
+        if (!line || line.startsWith('#')) continue;
+
+        const [word, phonetic = '', translation = '', breakdown = ''] = line.split(/[,，]/).map(part => part.trim());
+        if (!word) throw new Error('第 ' + (index + 1) + ' 行缺少单词。');
+        const components = [];
+        for (const pair of breakdown.split('|')) {
+            if (!pair.trim()) continue;
+            const separator = pair.indexOf(':');
+            const grapheme = pair.slice(0, separator).trim();
+            if (separator < 1 || !grapheme) {
+                throw new Error('第 ' + (index + 1) + ' 行的拼读拆分格式有误，请使用“字形:音素”，多组之间用 | 分隔。');
+            }
+            components.push({ grapheme, phoneme: pair.slice(separator + 1).trim() });
         }
+        if (!components.length) {
+            throw new Error('第 ' + (index + 1) + ' 行缺少拼读拆分，请检查第 4 列。');
+        }
+        entries.push({ word, phonetic, translation, components });
+    }
+    if (!entries.length) throw new Error('词表中没有单词，请检查文件后重新选择。');
+    return entries;
+}
+
+function handleFileUpload(event) {
+    const input = event.target;
+    const file = input.files[0];
+    if (!file) return;
+
+    function rejectFile(message) {
+        input.value = '';
+        alert(message);
+    }
+    if (/\.docx?$/i.test(file.name)) {
+        rejectFile('你选择的是 Word 文档，请重新选择 TXT 或 CSV 词表。');
+        return;
+    }
+    if (!/\.(txt|csv)$/i.test(file.name)) {
+        rejectFile('请选择 TXT 或 CSV 格式的词表。');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => {
+        if (input.files[0] === file) rejectFile('文件读取失败，请重新选择词表。');
     };
-    reader.readAsText(file);
+    reader.onload = () => {
+        if (input.files[0] !== file) return;
+        try {
+            wordList = parseWordList(reader.result);
+        } catch (error) {
+            rejectFile(error.message);
+            return;
+        }
+        updateUIVisibility('modeSelection');
+        alert('成功加载 ' + wordList.length + ' 个单词!');
+    };
+    reader.readAsText(file, 'UTF-8');
 }
 
 function setMode(mode) {
